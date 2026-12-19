@@ -1,0 +1,36 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy mã nguồn dự án
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cài đặt Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Khởi tạo cấu hình Android & Tải thư viện
+        run: |
+          flutter create .
+          flutter pub get
+
+      - name: Đóng gói file APK
+        run: flutter build apk --release
+
+      - name: Xuất file APK để tải về
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-tieng-trung-offline
+          path: build/app/outputs/flutter-apk/app-release.apk
